@@ -29,7 +29,6 @@ data class HomeUiState(
     val isSELinuxPermissive: Boolean
         get() = systemInfo.selinuxStatus == "Permissive"
 
-    /** KernelSU operations require both the genuine interface and a usable root shell. */
     val canUseKernelSUFeatures: Boolean
         get() = rootStatus == RootAccessStatus.KernelSUCompatible && isRootAvailable
 
@@ -37,13 +36,9 @@ data class HomeUiState(
         get() = canUseKernelSUFeatures && lkmMode == false
 
     val showLkmUpdate: Boolean
-        get() = canUseKernelSUFeatures &&
-            isLkmBundled &&
-            ksuVersion?.toLong() != currentManagerVersionCode &&
-            !requiresNewKernel &&
-            !requiresNewManager
+        get() = canUseKernelSUFeatures && isLkmBundled &&
+            ksuVersion?.toLong() != currentManagerVersionCode && !requiresNewKernel && !requiresNewManager
 
-    // Jailbreak mode runs on locked bootloaders, so flashing a boot image would brick the device.
     val canInstallKernelUpdate: Boolean
         get() = canUseKernelSUFeatures && lkmMode == true && !isLateLoadMode
 

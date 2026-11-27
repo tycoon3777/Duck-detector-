@@ -29,8 +29,6 @@ import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
 import me.weishu.kernelsu.ui.util.resolveDeviceName
 import me.weishu.kernelsu.ui.util.rootAvailable
 
-private const val TAG = "DuckRootStatus"
-
 class HomeViewModel(
     private val settingsRepo: SettingsRepository = SettingsRepositoryImpl()
 ) : ViewModel() {
@@ -51,7 +49,7 @@ class HomeViewModel(
 
     private fun buildState(): HomeUiState {
         val kernelVersion = getKernelVersion()
-        // This is the existing genuine KernelSU kernel-manager check, not a su check.
+        // Genuine KernelSU manager/driver detection. Generic su is checked separately below.
         val isManager = Natives.isManager
         val detectedKsuVersion = if (isManager) Natives.version.takeIf { it > 0 } else null
         val kernelUAPIVersion = if (isManager) Natives.kernelUAPIVersion else null
@@ -63,11 +61,10 @@ class HomeViewModel(
             minimumRequiredUapiVersion = managerUAPIVersion,
             rootAvailable = rootShellAvailable,
         )
-        // Do not expose KernelSU feature/version UI for an older or unknown UAPI.
         val ksuVersion = detectedKsuVersion.takeIf { rootStatus == RootAccessStatus.KernelSUCompatible }
         val lkmMode = ksuVersion?.let { if (kernelVersion.isGKI()) Natives.isLkmMode else null }
         Log.i(
-            TAG,
+            "DuckRootStatus",
             "status=$rootStatus, ksuManagerDetected=${isManager && detectedKsuVersion != null}, " +
                 "kernelUapi=$kernelUAPIVersion, requiredUapi=$managerUAPIVersion, rootShell=$rootShellAvailable"
         )

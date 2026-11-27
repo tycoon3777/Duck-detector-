@@ -5,7 +5,6 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.weight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,9 +58,7 @@ fun HomePager(
     }
 
     LifecycleResumeEffect(Unit) {
-        if (initialResumeHandled.value && latestIsCurrentPage) {
-            viewModel.refresh()
-        }
+        if (initialResumeHandled.value && latestIsCurrentPage) viewModel.refresh()
         initialResumeHandled.value = true
         onPauseOrDispose { }
     }
@@ -86,17 +83,8 @@ fun HomePager(
         RootAccessStatusBanner(uiState)
         Box(Modifier.weight(1f)) {
             when (LocalUiMode.current) {
-                UiMode.Miuix -> HomePagerMiuix(
-                    state = uiState,
-                    actions = actions,
-                    bottomInnerPadding = bottomInnerPadding,
-                )
-
-                UiMode.Material -> HomePagerMaterial(
-                    state = uiState,
-                    actions = actions,
-                    bottomInnerPadding = bottomInnerPadding,
-                )
+                UiMode.Miuix -> HomePagerMiuix(uiState, actions, bottomInnerPadding)
+                UiMode.Material -> HomePagerMaterial(uiState, actions, bottomInnerPadding)
             }
         }
     }

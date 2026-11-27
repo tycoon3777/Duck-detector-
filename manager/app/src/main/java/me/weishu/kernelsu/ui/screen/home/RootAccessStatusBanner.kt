@@ -11,21 +11,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
 
-/** Independent summary of genuine KernelSU interface detection and su-shell availability. */
+/** Independent status banner used on both home screen styles. */
 @Composable
 fun RootAccessStatusBanner(state: HomeUiState) {
-    val (titleId, summaryId) = when (state.rootStatus) {
-        RootAccessStatus.KernelSUCompatible ->
-            R.string.home_status_kernelsu_compatible to
-                if (state.isRootAvailable) R.string.home_status_root_shell_available
-                else R.string.home_status_root_shell_unavailable
-        RootAccessStatus.RootWithoutKernelSUInterface ->
-            R.string.home_status_root_only to R.string.home_status_root_only_summary
+    val (title, summary) = when (state.rootStatus) {
+        RootAccessStatus.KernelSUCompatible -> R.string.home_status_kernelsu_compatible to
+            if (state.isRootAvailable) R.string.home_status_root_shell_available
+            else R.string.home_status_root_shell_unavailable
+        RootAccessStatus.RootWithoutKernelSUInterface -> R.string.home_status_root_only to
+            R.string.home_status_root_only_summary
         RootAccessStatus.NoRoot -> R.string.home_status_no_root to R.string.home_status_no_root_summary
     }
-
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(stringResource(titleId), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(summaryId), style = MaterialTheme.typography.bodyMedium)
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(summary), style = MaterialTheme.typography.bodyMedium)
     }
 }
