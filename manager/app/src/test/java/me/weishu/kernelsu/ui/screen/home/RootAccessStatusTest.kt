@@ -4,68 +4,65 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RootAccessStatusTest {
+    private val minimumUapi = 6
+
     @Test
-    fun matchingKernelSUInterfaceAndRootIsCompatible() {
-        assertEquals(
-            RootAccessStatus.KernelSUCompatible,
-            classifyRootAccess(
-                kernelSuDetected = true,
-                kernelUapiVersion = 6,
-                managerUapiVersion = 6,
-                rootAvailable = true,
-            ),
-        )
+    fun fullKernelSUAndRootCombinationIsCompatible() {
+        assertEquals(status(true, 6, true), RootAccessStatus.KernelSUCompatible)
     }
 
     @Test
-    fun genericRootDoesNotClaimKernelSUCompatibility() {
-        assertEquals(
-            RootAccessStatus.RootWithoutKernelSUInterface,
-            classifyRootAccess(
-                kernelSuDetected = false,
-                kernelUapiVersion = null,
-                managerUapiVersion = 6,
-                rootAvailable = true,
-            ),
-        )
+    fun detectedKernelSUWithNoRootIsStillKernelSUInterfaceCompatible() {
+        assertEquals(status(true, 6, false), RootAccessStatus.KernelSUCompatible)
     }
 
     @Test
-    fun incompatibleKernelSUUapiDoesNotEnableKernelSUFeatures() {
-        assertEquals(
-            RootAccessStatus.RootWithoutKernelSUInterface,
-            classifyRootAccess(
-                kernelSuDetected = true,
-                kernelUapiVersion = 5,
-                managerUapiVersion = 6,
-                rootAvailable = true,
-            ),
-        )
+    fun genericRootWithoutKernelSUIsRootOnly() {
+        assertEquals(status(false, null, true), RootAccessStatus.RootWithoutKernelSUInterface)
     }
 
     @Test
-    fun missingRootIsReportedEvenWhenKernelSUWasDetected() {
-        assertEquals(
-            RootAccessStatus.NoRoot,
-            classifyRootAccess(
-                kernelSuDetected = true,
-                kernelUapiVersion = 6,
-                managerUapiVersion = 6,
-                rootAvailable = false,
-            ),
-        )
+    fun neitherKernelSUInterfaceNorRootIsNoRoot() {
+        assertEquals(status(false, null, false), RootAccessStatus.NoRoot)
     }
 
     @Test
-    fun missingRootAndKernelSUIsNoRoot() {
-        assertEquals(
-            RootAccessStatus.NoRoot,
-            classifyRootAccess(
-                kernelSuDetected = false,
-                kernelUapiVersion = null,
-                managerUapiVersion = 6,
-                rootAvailable = false,
-            ),
-        )
+    fun olderUapiFallsBackToGenericRootStatus() {
+        assertEquals(status(true, 5, true), RootAccessStatus.RootWithoutKernelSUInterface)
     }
+
+    @Test
+    fun olderUapiWithoutRootIsNoRoot() {
+        assertEquals(status(true, 5, false), RootAccessStatus.NoRoot)
+    }
+
+    @Test
+    fun newerUapiIsCompatibleRegardlessOfShellCheck() {
+        assertEquals(status(true, 7, true), RootAccessStatus.KernelSUCompatible)
+        assertEquals(status(true, 7, false), RootAccessStatus.KernelSUCompatible)
+    }
+
+    @Test
+    fun exhaustiveDetectionUapiAndRootCombinations() {
+        val versions = listOf(null, 0, 5, 6, 7)
+        for (detected in listOf(false, true)) {
+            for (version in versions) {
+                for (root in listOf(false, true)) {
+                    val expected = when {
+                        detected && version != null && version >= minimumUapi -> RootAccessStatus.KernelSUCompatible
+                        root -> RootAccessStatus.RootWithoutKernelSUInterface
+                        else -> RootAccessStatus.NoRoot
+                    }
+                    assertEquals(expected, status(detected, version, root))
+                }
+            }
+        }
+    }
+
+    private fun status(detected: Boolean, version: Int?, root: Boolean) = classifyRootAccess(
+        kernelSuDetected = detected,
+        kernelUapiVersion = version,
+        minimumRequiredUapiVersion = minimumUapi,
+        rootAvailable = root,
+    )
 }

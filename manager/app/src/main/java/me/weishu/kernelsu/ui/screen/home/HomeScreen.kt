@@ -2,6 +2,10 @@ package me.weishu.kernelsu.ui.screen.home
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.weight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Dp
@@ -67,8 +72,6 @@ fun HomePager(
         onJailbreakClick = {
             loadingDialog.showLoading()
             context.startService(Intent(context, MagicaService::class.java))
-            // Manager will be force-stopped and restarted by late-load on success.
-            // If that doesn't happen within timeout, jailbreak likely failed.
             scope.launch(Dispatchers.IO) {
                 delay(30_000.milliseconds)
                 withContext(Dispatchers.Main) {
@@ -79,17 +82,22 @@ fun HomePager(
         },
     )
 
-    when (LocalUiMode.current) {
-        UiMode.Miuix -> HomePagerMiuix(
-            state = uiState,
-            actions = actions,
-            bottomInnerPadding = bottomInnerPadding,
-        )
+    Column(Modifier.fillMaxSize()) {
+        RootAccessStatusBanner(uiState)
+        Box(Modifier.weight(1f)) {
+            when (LocalUiMode.current) {
+                UiMode.Miuix -> HomePagerMiuix(
+                    state = uiState,
+                    actions = actions,
+                    bottomInnerPadding = bottomInnerPadding,
+                )
 
-        UiMode.Material -> HomePagerMaterial(
-            state = uiState,
-            actions = actions,
-            bottomInnerPadding = bottomInnerPadding,
-        )
+                UiMode.Material -> HomePagerMaterial(
+                    state = uiState,
+                    actions = actions,
+                    bottomInnerPadding = bottomInnerPadding,
+                )
+            }
+        }
     }
 }

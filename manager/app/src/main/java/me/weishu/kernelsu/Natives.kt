@@ -14,7 +14,7 @@ import me.weishu.kernelsu.ui.util.rootAvailable
  */
 object Natives {
     // minimal supported kernel version
-    // 10915: allowlist breaking change, add app profile
+    // 10915: allowlist v4 root profile flags
     // 10931: app profile struct add 'version' field
     // 10946: add capabilities
     // 10977: change groups_count and groups to avoid overflow write
@@ -127,7 +127,7 @@ object Natives {
         external get
 
     fun isFullFeatured(): Boolean {
-        return isManager && kernelUAPIVersion == managerUAPIVersion && rootAvailable()
+        return isManager && kernelUAPIVersion >= managerUAPIVersion && rootAvailable()
     }
 
     @Keep

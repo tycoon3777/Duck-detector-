@@ -51,22 +51,25 @@ class HomeViewModel(
 
     private fun buildState(): HomeUiState {
         val kernelVersion = getKernelVersion()
+        // This is the existing genuine KernelSU kernel-manager check, not a su check.
         val isManager = Natives.isManager
-        val ksuVersion = if (isManager) Natives.version.takeIf { it > 0 } else null
+        val detectedKsuVersion = if (isManager) Natives.version.takeIf { it > 0 } else null
         val kernelUAPIVersion = if (isManager) Natives.kernelUAPIVersion else null
         val managerUAPIVersion = Natives.managerUAPIVersion
-        val lkmMode = ksuVersion?.let { if (kernelVersion.isGKI()) Natives.isLkmMode else null }
-        val isRootAvailable = rootAvailable()
+        val rootShellAvailable = rootAvailable()
         val rootStatus = classifyRootAccess(
-            kernelSuDetected = isManager && ksuVersion != null,
+            kernelSuDetected = isManager && detectedKsuVersion != null,
             kernelUapiVersion = kernelUAPIVersion,
-            managerUapiVersion = managerUAPIVersion,
-            rootAvailable = isRootAvailable,
+            minimumRequiredUapiVersion = managerUAPIVersion,
+            rootAvailable = rootShellAvailable,
         )
+        // Do not expose KernelSU feature/version UI for an older or unknown UAPI.
+        val ksuVersion = detectedKsuVersion.takeIf { rootStatus == RootAccessStatus.KernelSUCompatible }
+        val lkmMode = ksuVersion?.let { if (kernelVersion.isGKI()) Natives.isLkmMode else null }
         Log.i(
             TAG,
-            "status=$rootStatus, ksuDetected=${isManager && ksuVersion != null}, " +
-                "kernelUapi=$kernelUAPIVersion, managerUapi=$managerUAPIVersion, rootShell=$isRootAvailable"
+            "status=$rootStatus, ksuManagerDetected=${isManager && detectedKsuVersion != null}, " +
+                "kernelUapi=$kernelUAPIVersion, requiredUapi=$managerUAPIVersion, rootShell=$rootShellAvailable"
         )
         val managerVersion = getManagerVersion(ksuApp)
 
@@ -83,7 +86,7 @@ class HomeViewModel(
             requiresNewManager = isManager && Natives.managerUAPIVersion < Natives.kernelUAPIVersion,
             kernelUAPIVersion = kernelUAPIVersion,
             managerUAPIVersion = managerUAPIVersion,
-            isRootAvailable = isRootAvailable,
+            isRootAvailable = rootShellAvailable,
             isSafeMode = Natives.isSafeMode,
             isLateLoadMode = Natives.isLateLoadMode,
             checkUpdateEnabled = settingsRepo.checkUpdate,
