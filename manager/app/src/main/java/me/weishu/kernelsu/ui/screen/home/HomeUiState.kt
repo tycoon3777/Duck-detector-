@@ -13,6 +13,7 @@ data class HomeUiState(
     val lkmMode: Boolean?,
     val isLkmBundled: Boolean,
     val isManager: Boolean,
+    val rootStatus: RootAccessStatus,
     val isManagerPrBuild: Boolean,
     val isKernelPrBuild: Boolean,
     val requiresNewKernel: Boolean,
@@ -33,18 +34,19 @@ data class HomeUiState(
 
     val showLkmUpdate: Boolean
         get() = isManager &&
-                lkmMode == true &&
-                isLkmBundled &&
-                ksuVersion?.toLong() != currentManagerVersionCode &&
-                !requiresNewKernel &&
-                !requiresNewManager
+            rootStatus == RootAccessStatus.KernelSUCompatible &&
+            lkmMode == true &&
+            isLkmBundled &&
+            ksuVersion?.toLong() != currentManagerVersionCode &&
+            !requiresNewKernel &&
+            !requiresNewManager
 
     // Jailbreak mode runs on locked bootloaders, so flashing a boot image would brick the device.
     val canInstallKernelUpdate: Boolean
-        get() = lkmMode == true && !isLateLoadMode
+        get() = rootStatus == RootAccessStatus.KernelSUCompatible && lkmMode == true && !isLateLoadMode
 
     val showCustomLkmBadge: Boolean
-        get() = lkmMode == true && !isLkmBundled
+        get() = rootStatus == RootAccessStatus.KernelSUCompatible && lkmMode == true && !isLkmBundled
 
     val showRootWarning: Boolean
         get() = ksuVersion != null && !isRootAvailable

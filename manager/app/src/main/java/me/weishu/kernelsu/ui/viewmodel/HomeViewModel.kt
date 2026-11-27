@@ -2,6 +2,7 @@ package me.weishu.kernelsu.ui.viewmodel
 
 import android.os.Build
 import android.system.Os
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -18,13 +19,17 @@ import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.getKernelVersion
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.screen.home.HomeUiState
+import me.weishu.kernelsu.ui.screen.home.RootAccessStatus
 import me.weishu.kernelsu.ui.screen.home.SystemInfo
+import me.weishu.kernelsu.ui.screen.home.classifyRootAccess
 import me.weishu.kernelsu.ui.screen.home.getManagerVersion
 import me.weishu.kernelsu.ui.util.checkNewVersion
 import me.weishu.kernelsu.ui.util.getSELinuxStatusRaw
 import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
 import me.weishu.kernelsu.ui.util.resolveDeviceName
 import me.weishu.kernelsu.ui.util.rootAvailable
+
+private const val TAG = "DuckRootStatus"
 
 class HomeViewModel(
     private val settingsRepo: SettingsRepository = SettingsRepositoryImpl()
@@ -47,11 +52,22 @@ class HomeViewModel(
     private fun buildState(): HomeUiState {
         val kernelVersion = getKernelVersion()
         val isManager = Natives.isManager
-        val ksuVersion = if (isManager) Natives.version else null
+        val ksuVersion = if (isManager) Natives.version.takeIf { it > 0 } else null
         val kernelUAPIVersion = if (isManager) Natives.kernelUAPIVersion else null
         val managerUAPIVersion = Natives.managerUAPIVersion
         val lkmMode = ksuVersion?.let { if (kernelVersion.isGKI()) Natives.isLkmMode else null }
         val isRootAvailable = rootAvailable()
+        val rootStatus = classifyRootAccess(
+            kernelSuDetected = isManager && ksuVersion != null,
+            kernelUapiVersion = kernelUAPIVersion,
+            managerUapiVersion = managerUAPIVersion,
+            rootAvailable = isRootAvailable,
+        )
+        Log.i(
+            TAG,
+            "status=$rootStatus, ksuDetected=${isManager && ksuVersion != null}, " +
+                "kernelUapi=$kernelUAPIVersion, managerUapi=$managerUAPIVersion, rootShell=$isRootAvailable"
+        )
         val managerVersion = getManagerVersion(ksuApp)
 
         return HomeUiState(
@@ -60,6 +76,7 @@ class HomeViewModel(
             lkmMode = lkmMode,
             isLkmBundled = lkmMode == true && Natives.isLkmBundled,
             isManager = isManager,
+            rootStatus = rootStatus,
             isManagerPrBuild = BuildConfig.IS_PR_BUILD,
             isKernelPrBuild = Natives.isPrBuild,
             requiresNewKernel = isManager && Natives.managerUAPIVersion > Natives.kernelUAPIVersion,

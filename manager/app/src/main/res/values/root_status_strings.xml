@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_status_kernelsu_compatible">KernelSU installed and compatible</string>
+    <string name="home_status_kernelsu_compatible_summary">KernelSU kernel interface and root access are available.</string>
+    <string name="home_status_root_only">Root available, but KernelSU kernel interface unavailable</string>
+    <string name="home_status_root_only_summary">A root shell works, but KernelSU-specific features are unavailable unless the KernelSU kernel interface and matching UAPI are detected.</string>
+    <string name="home_status_no_root">No root access</string>
+    <string name="home_status_no_root_summary">No compatible KernelSU interface or working root shell was detected.</string>
+</resources>
